@@ -522,7 +522,12 @@
       "turnOff": "Desactivar micrófono",
       "turnOn": "Activar micrófono",
       "menuLabel": "Micrófono",
-      "disconnected": "{name} está desconectado. Se usa el predeterminado del sistema hasta que vuelva."
+      "disconnected": "{name} está desconectado. Se usa el predeterminado del sistema hasta que vuelva.",
+      "unavailableTitle": "No hay ningún micrófono disponible",
+      "unavailableMessage": "No encontramos un micrófono disponible. Puedes continuar sin audio del micrófono o elegir otro dispositivo.",
+      "startWithout": "Iniciar sin micrófono",
+      "chooseDevice": "Elegir micrófono",
+      "cancelStart": "Cancelar"
     },
     "upload": {
       "failedSaved": "La subida falló. El archivo de la grabación está guardado en esta Mac.",

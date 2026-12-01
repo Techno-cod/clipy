@@ -522,7 +522,12 @@
       "turnOff": "マイクをオフ",
       "turnOn": "マイクをオン",
       "menuLabel": "マイク",
-      "disconnected": "{name} が切断されています。戻るまでシステムのデフォルトを使用します。"
+      "disconnected": "{name} が切断されています。戻るまでシステムのデフォルトを使用します。",
+      "unavailableTitle": "利用可能なマイクがありません",
+      "unavailableMessage": "使用できるマイクが見つかりませんでした。マイク音声なしで続行するか、別のデバイスを選択できます。",
+      "startWithout": "マイクなしで開始",
+      "chooseDevice": "マイクを選択",
+      "cancelStart": "キャンセル"
     },
     "upload": {
       "failedSaved": "アップロードに失敗しました。録画ファイルはこの Mac に保存されています。",

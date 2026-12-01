@@ -522,7 +522,12 @@
       "turnOff": "Desligar microfone",
       "turnOn": "Ligar microfone",
       "menuLabel": "Microfone",
-      "disconnected": "{name} está desconectado. Usando o padrão do sistema até ele voltar."
+      "disconnected": "{name} está desconectado. Usando o padrão do sistema até ele voltar.",
+      "unavailableTitle": "Nenhum microfone disponível",
+      "unavailableMessage": "Não encontramos um microfone funcionando. Você pode continuar sem áudio do microfone ou escolher outro dispositivo.",
+      "startWithout": "Iniciar sem microfone",
+      "chooseDevice": "Escolher microfone",
+      "cancelStart": "Cancelar"
     },
     "upload": {
       "failedSaved": "O envio falhou. O arquivo da gravação está salvo neste Mac.",

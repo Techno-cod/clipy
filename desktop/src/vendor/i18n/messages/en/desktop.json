@@ -522,7 +522,12 @@
       "turnOff": "Turn microphone off",
       "turnOn": "Turn microphone on",
       "menuLabel": "Microphone",
-      "disconnected": "{name} is disconnected. Using the system default until it is back."
+      "disconnected": "{name} is disconnected. Using the system default until it is back.",
+      "unavailableTitle": "No microphone available",
+      "unavailableMessage": "We couldn't find a working microphone. You can continue without microphone audio or choose another device.",
+      "startWithout": "Start without microphone",
+      "chooseDevice": "Choose microphone",
+      "cancelStart": "Cancel"
     },
     "upload": {
       "failedSaved": "Upload failed. The recording file is saved on this Mac.",

@@ -522,7 +522,12 @@
       "turnOff": "关闭麦克风",
       "turnOn": "打开麦克风",
       "menuLabel": "麦克风",
-      "disconnected": "{name} 已断开连接。在它重新连接前将使用系统默认设备。"
+      "disconnected": "{name} 已断开连接。在它重新连接前将使用系统默认设备。",
+      "unavailableTitle": "没有可用的麦克风",
+      "unavailableMessage": "我们找不到可用的麦克风。您可以在不使用麦克风音频的情况下继续，或选择其他设备。",
+      "startWithout": "不使用麦克风继续",
+      "chooseDevice": "选择麦克风",
+      "cancelStart": "取消"
     },
     "upload": {
       "failedSaved": "上传失败。录制文件已保存在这台 Mac 上。",

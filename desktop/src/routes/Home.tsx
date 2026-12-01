@@ -21,6 +21,10 @@ import {
   resolveAudioOptions,
 } from "../lib/micSelection";
 import {
+  optionsForRecording,
+  shouldPromptForMicrophone,
+} from "../lib/micStartup";
+import {
   cancelRecording,
   checkForUpdates,
   checkDesktopPermissions,
@@ -689,6 +693,8 @@ export default function Home({ user, onCloud, initialLocal = false }: Props) {
   cameraOnlyRef.current = cameraOnly;
   const captureSetupComplete = cameraOnly || permissionSetupComplete;
   const [audioDevices, setAudioDevices] = useState<AudioDeviceDto[]>([]);
+  const [startWithoutMic, setStartWithoutMic] = useState(false);
+  const [micPromptOpen, setMicPromptOpen] = useState(false);
   const [audioOptions, setAudioOptions] = useState<AudioOptionsDto>({
     includeSystemAudio: true,
     includeMic: true,
@@ -1068,6 +1074,16 @@ export default function Home({ user, onCloud, initialLocal = false }: Props) {
   useEffect(() => {
     setMicCheckError(null);
   }, [audioOptions.includeMic, audioOptions.micDeviceId]);
+
+  useEffect(() => {
+    setStartWithoutMic(false);
+    setMicPromptOpen(false);
+  }, [
+    audioOptions.includeMic,
+    audioOptions.includeSystemAudio,
+    audioOptions.micDeviceId,
+    audioOptions.reduceNoise,
+  ]);
 
   useEffect(() => {
     const previousPhase = previousPhaseRef.current;
@@ -2330,13 +2346,28 @@ export default function Home({ user, onCloud, initialLocal = false }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [panelVisible, startingRecording, state.phase, captureSetupComplete, pickerOpen, gated]);
 
-  const handleConfirmAndStart = async () => {
+  const handleConfirmAndStart = async (forceWithoutMic = false) => {
+    const allowWithoutMic = startWithoutMic || forceWithoutMic;
+    let recordingAudioOptions = resolvedAudioOptions();
     setError(null);
     setMicCheckError(null);
     if (!cameraOnlyRef.current && !sourceMatchesTab(pendingSelection, sourceTabRef.current)) {
       setError(t("home.errors.chooseSource"));
       return;
     }
+    // Check the current microphone list before entering the recording flow.
+    // A missing preferred device is okay if another input device is available.
+    if (!allowWithoutMic && audioOptions.includeMic) {
+      const currentDevices = await listAudioInputDevices().catch(() => []);
+      setAudioDevices(currentDevices);
+      recordingAudioOptions = resolveAudioOptions(audioOptions, currentDevices);
+
+      if (shouldPromptForMicrophone(true, currentDevices.length, false)) {
+        setMicPromptOpen(true);
+        return;
+      }
+    }
+
     activeRecordingModeRef.current = recordingMode;
     // Closes the auto-open race: `setPickerOpen(false)` below lands while
     // the phase is still `idle` and the panel is still visible, so without
@@ -2348,7 +2379,7 @@ export default function Home({ user, onCloud, initialLocal = false }: Props) {
     try {
       // Resolved for this recording only; the saved settings keep the
       // preference.
-      const audioForRecording = { ...resolvedAudioOptions(), ...(cameraOnly ? { includeSystemAudio: false } : {}) };
+      const audioForRecording = { ...optionsForRecording(recordingAudioOptions, allowWithoutMic), ...(cameraOnly ? { includeSystemAudio: false } : {}) };
       if (cameraOnly && !webcamDeviceId) {
         throw new Error(t("home.camera.chooseConnected"));
       }
@@ -2475,6 +2506,15 @@ export default function Home({ user, onCloud, initialLocal = false }: Props) {
             if (next.gate) setGate(next);
           })
           .catch(() => {});
+        return;
+      }
+            if (
+        !cameraOnly &&
+        audioOptions.includeMic &&
+        !allowWithoutMic &&
+        failure.code === "mic_unavailable"
+      ) {
+        setMicPromptOpen(true);
         return;
       }
       showToast(failure.message, 7000);
@@ -3217,6 +3257,52 @@ export default function Home({ user, onCloud, initialLocal = false }: Props) {
               <p className="px-1 text-[11px] leading-snug text-ink-secondary">{t("home.mic.disconnected", { name: disconnectedMic })}</p>
             )}
             {micCheckError && <p className="px-1 text-[12px] leading-snug text-flash-600">{micCheckError}</p>}
+
+            {micPromptOpen && (
+              <section className="rounded-xl border border-subtle bg-panel p-3" role="alertdialog" aria-labelledby="mic-unavailable-title">
+                <h3 id="mic-unavailable-title" className="text-sm font-semibold">
+                  {t("home.mic.unavailableTitle")}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                  {t("home.mic.unavailableMessage")}
+                </p>
+                <div className="mt-3 flex flex-col gap-2">
+                  <PrimaryButton onClick={() => {
+                    setStartWithoutMic(true);
+                    setMicPromptOpen(false);
+                    void handleConfirmAndStart(true);
+                  }}>
+                    {t("home.mic.startWithout")}
+                  </PrimaryButton>
+                  <button
+  type="button"
+  className="rounded-lg border border-subtle px-3 py-2 text-sm font-medium"
+  onClick={() => {
+    setMicPromptOpen(false);
+    void checkDesktopPermissions()
+      .then(async (permissions) => {
+        if (
+          permissions.microphone !== "granted" &&
+          permissions.microphone !== "notNeeded"
+        ) {
+          await showOnboardingWindow();
+          return;
+        }
+
+        await refreshDevices();
+        setRowMenu("mic");
+      })
+      .catch((err) => setError(String(err)));
+  }}
+>
+  {t("home.mic.chooseDevice")}
+</button>
+                  <button type="button" className="px-3 py-2 text-sm text-ink-secondary" onClick={() => setMicPromptOpen(false)}>
+                    {t("home.mic.cancelStart")}
+                  </button>
+                </div>
+              </section>
+            )}
 
             <div className="pt-1">
               <PrimaryButton
